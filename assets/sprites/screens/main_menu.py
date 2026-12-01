@@ -96,6 +96,10 @@ class MainMenu:
                     if event.key == pygame.K_ESCAPE:
                         sobre_running = False
 
+                elif self.sobre_screen.handle_event(event):
+                    sobre_running = False
+
+            self.sobre_screen.update()
             self.sobre_screen.draw(self.screen)
 
             pygame.display.flip()
