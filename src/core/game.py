@@ -12,6 +12,7 @@ from src.systems.background import Background
 from src.entities.explosion import Explosion
 from src.screens.difficulty_selection import DifficultySelection
 from src.core.difficulty_config import DIFFICULTY_CONFIG
+from src.screens.game_over import GameOver
 
 
 class Game:
@@ -23,6 +24,8 @@ class Game:
         self.screen = pygame.display.set_mode(
             (settings.SCREEN_WIDTH, settings.SCREEN_HEIGHT)
         )
+
+        self.game_over_screen = GameOver()
 
         background_image = self.assets.load_image(
             "background_space",
@@ -36,12 +39,12 @@ class Game:
             speed=1
         )
 
-
         pygame.display.set_caption(settings.SCREEN_TITLE)
 
         self.clock = pygame.time.Clock()
         self.running = True
         self.game_over = False
+        self.game_over_action = None
         self.score = 0
         self.start_time = pygame.time.get_ticks()
         self.difficulty_level = 0
@@ -90,7 +93,6 @@ class Game:
             for i in range(1, 7)
         ]
 
-
         zigue_zague_frames = [
             self.assets.load_image(
                 f"zigue_zague_{i}",
@@ -98,7 +100,6 @@ class Game:
             )
             for i in range(1, 7)
         ]
-
 
         perseguidor_frames = [
             self.assets.load_image(
@@ -108,7 +109,6 @@ class Game:
             for i in range(1, 9)
         ]
 
-
         veloz_frames = [
             self.assets.load_image(
                 f"veloz_{i}",
@@ -116,7 +116,6 @@ class Game:
             )
             for i in range(1, 7)
         ]
-
 
         player_projectile_frames = [
             self.assets.load_image(
@@ -134,7 +133,6 @@ class Game:
             for i in range(1, 7)
         ]
 
-
         self.explosion_frames = [
             self.assets.load_image(
                 f"explosion_{i}",
@@ -143,8 +141,13 @@ class Game:
             for i in range(1, 7)
         ]
 
-        self.player = Player(self, 352, 500, player_projectile_frames, player_thruster_frames)
-
+        self.player = Player(
+            self,
+            352,
+            500,
+            player_projectile_frames,
+            player_thruster_frames
+        )
 
         atirador_movement_frames = [
             self.assets.load_image(
@@ -169,7 +172,6 @@ class Game:
             )
             for i in range(1, 5)
         ]
-
 
         for name, image in enemy_images.items():
             scale = min(
@@ -202,121 +204,50 @@ class Game:
 
         self.enemy_formation = EnemyFormation(self.enemies)
 
+        for frames in (
+            blindado_frames,
+            zigue_zague_frames,
+            veloz_frames,
+            perseguidor_frames,
+            atirador_movement_frames,
+            atirador_shooting_frames
+        ):
+            for i, frame in enumerate(frames):
+                scale = min(
+                    75 / frame.get_width(),
+                    75 / frame.get_height()
+                )
 
-        for i, frame in enumerate(blindado_frames):
-            scale = min(
-                75 / frame.get_width(),
-                75 / frame.get_height()
-            )
+                new_size = (
+                    round(frame.get_width() * scale),
+                    round(frame.get_height() * scale)
+                )
 
-            new_size = (
-                round(frame.get_width() * scale),
-                round(frame.get_height() * scale)
-            )
-
-            blindado_frames[i] = pygame.transform.scale(
-                frame,
-                new_size
-            )
-
-
-        for i, frame in enumerate(zigue_zague_frames):
-            scale = min(
-                75 / frame.get_width(),
-                75 / frame.get_height()
-            )
-
-            new_size = (
-                round(frame.get_width() * scale),
-                round(frame.get_height() * scale)
-            )
-
-            zigue_zague_frames[i] = pygame.transform.scale(
-                frame,
-                new_size
-            )
-
-
-        for i, frame in enumerate(veloz_frames):
-            scale = min(
-                75 / frame.get_width(),
-                75 / frame.get_height()
-            )
-
-            new_size = (
-                round(frame.get_width() * scale),
-                round(frame.get_height() * scale)
-            )
-
-            veloz_frames[i] = pygame.transform.scale(
-                frame,
-                new_size
-            )
-
-
-        for i, frame in enumerate(perseguidor_frames):
-            scale = min(
-                75 / frame.get_width(),
-                75 / frame.get_height()
-            )
-
-            new_size = (
-                round(frame.get_width() * scale),
-                round(frame.get_height() * scale)
-            )
-
-            perseguidor_frames[i] = pygame.transform.scale(
-                frame,
-                new_size
-            )
-
-
-        for i, frame in enumerate(atirador_movement_frames):
-            scale = min(
-                75 / frame.get_width(),
-                75 / frame.get_height()
-            )
-
-            new_size = (
-                round(frame.get_width() * scale),
-                round(frame.get_height() * scale)
-            )
-
-            atirador_movement_frames[i] = pygame.transform.scale(
-                frame,
-                new_size
-            )
-
-
-        for i, frame in enumerate(atirador_shooting_frames):
-            scale = min(
-                75 / frame.get_width(),
-                75 / frame.get_height()
-            )
-
-            new_size = (
-                round(frame.get_width() * scale),
-                round(frame.get_height() * scale)
-            )
-
-            atirador_shooting_frames[i] = pygame.transform.scale(
-                frame,
-                new_size
-            )
-
+                frames[i] = pygame.transform.scale(
+                    frame,
+                    new_size
+                )
 
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
 
+            elif self.game_over:
+                action = self.game_over_screen.handle_event(event)
+
+                if action:
+                    self.game_over_action = action
+                    self.running = False
+
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
                     self.player.shoot()
+                    
 
-
-    def update(self):
+    def update(self, dt):
         if self.game_over:
+            self.game_over_screen.update(dt)
             return
 
         current_time = pygame.time.get_ticks()
@@ -331,7 +262,10 @@ class Game:
         if self.player.destroyed:
             self.explosions.update()
 
-            if self.player_explosion is not None and not self.player_explosion.alive():
+            if (
+                self.player_explosion is not None
+                and not self.player_explosion.alive()
+            ):
                 self.game_over = True
 
             return
@@ -352,11 +286,9 @@ class Game:
             )
 
             self.explosions.add(self.player_explosion)
-            
 
     def get_difficulty_multiplier(self):
         return 1 + (self.difficulty_level * 0.1)
-    
 
     def handle_collisions(self):
         collisions = pygame.sprite.groupcollide(
@@ -383,7 +315,6 @@ class Game:
 
             self.player.take_damage()
 
-
         projectile_collision = pygame.sprite.spritecollide(
             self.player,
             self.enemy_projectiles,
@@ -394,6 +325,11 @@ class Game:
             self.player.take_damage()
 
     def draw(self):
+        if self.game_over:
+            self.game_over_screen.draw(self.screen)
+            pygame.display.flip()
+            return
+
         self.background.draw(self.screen)
         self.enemies.draw(self.screen)
         self.enemy_projectiles.draw(self.screen)
@@ -409,45 +345,33 @@ class Game:
 
                 self.screen.blit(
                     thruster,
-                    (self.player.rect.left + int(self.player.rect.width * 0.35) - 5, self.player.rect.bottom - 12)
+                    (
+                        self.player.rect.left
+                        + int(self.player.rect.width * 0.35) - 5,
+                        self.player.rect.bottom - 12
+                    )
                 )
 
                 self.screen.blit(
                     thruster,
-                    (self.player.rect.left + int(self.player.rect.width * 0.65) - 11, self.player.rect.bottom - 12)
+                    (
+                        self.player.rect.left
+                        + int(self.player.rect.width * 0.65) - 11,
+                        self.player.rect.bottom - 12
+                    )
                 )
 
             self.screen.blit(self.player.image, self.player.rect)
 
         self.hud.draw()
-
-        if self.game_over:
-            self.draw_game_over()
-
         pygame.display.flip()
-
-    def draw_game_over(self):
-        font = pygame.font.Font(None, 72)
-
-        game_over_text = font.render(
-            "GAME OVER",
-            True,
-            (255, 0, 0)
-        )
-
-        text_rect = game_over_text.get_rect(
-            center=(
-                settings.SCREEN_WIDTH // 2,
-                settings.SCREEN_HEIGHT // 2
-            )
-        )
-
-        self.screen.blit(game_over_text, text_rect)
 
     def run(self):
         while self.running:
+            dt = self.clock.tick(settings.FPS)
+
             self.handle_events()
-            self.update()
+            self.update(dt)
             self.draw()
 
-            self.clock.tick(settings.FPS)
+        return self.game_over_action

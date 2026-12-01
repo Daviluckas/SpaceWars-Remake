@@ -52,8 +52,14 @@ class MainMenu:
                     if name == "jogar":
                         from src.core.game import Game
 
-                        game = Game(self.selected_difficulty)
-                        game.run()
+                        action = "jogar"
+
+                        while action == "jogar" or action == "jogar_novamente":
+                            game = Game(self.selected_difficulty)
+                            action = game.run()
+
+                        if action == "menu_principal":
+                            break
 
                     elif name == "opcoes":
                         self.difficulty_selection = DifficultySelection(
