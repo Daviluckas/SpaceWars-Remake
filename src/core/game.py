@@ -13,6 +13,7 @@ from src.entities.explosion import Explosion
 from src.screens.difficulty_selection import DifficultySelection
 from src.core.difficulty_config import DIFFICULTY_CONFIG
 from src.screens.game_over import GameOver
+from src.screens.pausa import PauseScreen
 
 
 class Game:
@@ -26,6 +27,9 @@ class Game:
         )
 
         self.game_over_screen = GameOver()
+        self.pause_screen = PauseScreen()
+        self.paused = False
+        self.pause_start_time = None
 
         background_image = self.assets.load_image(
             "background_space",
@@ -241,13 +245,31 @@ class Game:
                     self.running = False
 
             elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE:
+                if event.key == pygame.K_ESCAPE:
+                    if self.paused:
+                        pause_duration = (
+                            pygame.time.get_ticks() - self.pause_start_time
+                        )
+
+                        self.start_time += pause_duration
+                        self.paused = False
+                        self.pause_start_time = None
+
+                    else:
+                        self.paused = True
+                        self.pause_start_time = pygame.time.get_ticks()
+
+
+                elif event.key == pygame.K_SPACE and not self.paused:
                     self.player.shoot()
                     
 
     def update(self, dt):
         if self.game_over:
             self.game_over_screen.update(dt)
+            return
+
+        if self.paused:
             return
 
         current_time = pygame.time.get_ticks()
@@ -327,6 +349,12 @@ class Game:
     def draw(self):
         if self.game_over:
             self.game_over_screen.draw(self.screen)
+            pygame.display.flip()
+            return
+
+
+        if self.paused:
+            self.pause_screen.draw(self.screen)
             pygame.display.flip()
             return
 
