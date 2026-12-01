@@ -10,6 +10,7 @@ from src.core.asset_manager import AssetManager
 from src.systems.menu_button import MenuButton
 from src.systems.zorg_animation import ZorgAnimation
 from src.screens.difficulty_selection import DifficultySelection
+from src.screens.sobre import SobreScreen
 
 
 ASSETS_DIR = Path(__file__).resolve().parents[3] / "assets"
@@ -34,6 +35,7 @@ class MainMenu:
         )
 
         self.assets = AssetManager()
+        self.sobre_screen = SobreScreen()
 
         self.load_zorg_frames()
         self.zorg = ZorgAnimation(
@@ -70,12 +72,34 @@ class MainMenu:
                             self.difficulty_selection.selected_difficulty
                         )
 
+                    elif name == "sobre":
+                        self.show_sobre()
+
             if event.type == pygame.QUIT:
                 self.running = False
 
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
+
+
+    def show_sobre(self):
+        sobre_running = True
+
+        while sobre_running:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.running = False
+                    sobre_running = False
+
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        sobre_running = False
+
+            self.sobre_screen.draw(self.screen)
+
+            pygame.display.flip()
+            self.clock.tick(settings.FPS)
 
 
     def load_buttons(self):
