@@ -14,6 +14,7 @@ from src.screens.difficulty_selection import DifficultySelection
 from src.core.difficulty_config import DIFFICULTY_CONFIG
 from src.screens.game_over import GameOver
 from src.screens.pausa import PauseScreen
+from src.systems.records_manager import RecordsManager
 
 
 class Game:
@@ -27,6 +28,7 @@ class Game:
         )
 
         self.game_over_screen = GameOver()
+        self.records_manager = RecordsManager()
         self.pause_screen = PauseScreen()
         self.paused = False
         self.pause_start_time = None
@@ -238,7 +240,18 @@ class Game:
                 self.running = False
 
             elif self.game_over:
+                name_was_confirmed = self.game_over_screen.name_confirmed
+
                 action = self.game_over_screen.handle_event(event)
+
+                if (
+                    not name_was_confirmed
+                    and self.game_over_screen.name_confirmed
+                ):
+                    self.records_manager.add_record(
+                        self.game_over_screen.player_name,
+                        self.score
+                    )
 
                 if action:
                     self.game_over_action = action

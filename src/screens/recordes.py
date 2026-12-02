@@ -4,13 +4,15 @@ from pathlib import Path
 import pygame
 
 from src.systems.menu_button import MenuButton
-
+from src.systems.records_manager import RecordsManager
 
 ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets"
 
 
 class RecordsScreen:
     def __init__(self):
+        self.records_manager = RecordsManager()
+        self.records = self.records_manager.load_records()
         self.background = pygame.image.load(
             ASSETS_DIR / "sprites" / "recordes" / "bg_recordes.png"
         ).convert()
@@ -71,19 +73,53 @@ class RecordsScreen:
         return self.back_button.handle_event(event)
 
     def draw_ranking(self, screen):
-        start_y = 145
-        row_height = 34
-        spacing = 6
+      start_y = 145
+      row_height = 34
+      spacing = 6
 
-        for i in range(10):
-            y = start_y + i * (row_height + spacing)
+    def draw_ranking(self, screen):
+      start_y = 145
+      row_height = 34
+      spacing = 6
 
-            pygame.draw.rect(
-                screen,
-                (12, 16, 45),
-                (145, y, 510, row_height),
-                border_radius=5
-            )
+      for i in range(len(self.records)):
+          y = start_y + i * (row_height + spacing)
+
+          pygame.draw.rect(
+              screen,
+              (12, 16, 45),
+              (145, y, 510, row_height),
+              border_radius=5
+          )
+
+          record = self.records[i]
+
+          position = self.header_font.render(
+              str(i + 1), True, (255, 255, 255)
+          )
+
+          name = self.header_font.render(
+              record["name"], True, (255, 255, 255)
+          )
+
+          score = self.header_font.render(
+              str(record["score"]), True, (255, 255, 255)
+          )
+
+          screen.blit(
+              position,
+              position.get_rect(center=(175, y + row_height // 2))
+          )
+
+          screen.blit(
+              name,
+              name.get_rect(center=(350, y + row_height // 2))
+          )
+
+          screen.blit(
+              score,
+              score.get_rect(center=(575, y + row_height // 2))
+          )
 
     def draw(self, screen):
         screen.blit(self.background, (0, 0))

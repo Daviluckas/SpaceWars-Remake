@@ -112,6 +112,10 @@ class MainMenu:
 
 
     def show_recordes(self):
+        self.records_screen.records = (
+            self.records_screen.records_manager.load_records()
+        )
+
         records_running = True
 
         while records_running:
