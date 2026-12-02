@@ -11,6 +11,7 @@ from src.systems.menu_button import MenuButton
 from src.systems.zorg_animation import ZorgAnimation
 from src.screens.difficulty_selection import DifficultySelection
 from src.screens.sobre import SobreScreen
+from src.screens.recordes import RecordsScreen
 
 
 ASSETS_DIR = Path(__file__).resolve().parents[3] / "assets"
@@ -36,6 +37,7 @@ class MainMenu:
 
         self.assets = AssetManager()
         self.sobre_screen = SobreScreen()
+        self.records_screen = RecordsScreen()
 
         self.load_zorg_frames()
         self.zorg = ZorgAnimation(
@@ -75,6 +77,9 @@ class MainMenu:
                     elif name == "sobre":
                         self.show_sobre()
 
+                    elif name == "recordes":
+                        self.show_recordes()
+
             if event.type == pygame.QUIT:
                 self.running = False
 
@@ -101,6 +106,29 @@ class MainMenu:
 
             self.sobre_screen.update()
             self.sobre_screen.draw(self.screen)
+
+            pygame.display.flip()
+            self.clock.tick(settings.FPS)
+
+
+    def show_recordes(self):
+        records_running = True
+
+        while records_running:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.running = False
+                    records_running = False
+
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        records_running = False
+
+                elif self.records_screen.handle_event(event):
+                    records_running = False
+
+            self.records_screen.update()
+            self.records_screen.draw(self.screen)
 
             pygame.display.flip()
             self.clock.tick(settings.FPS)
@@ -151,36 +179,58 @@ class MainMenu:
                     "btn_sobre_pressed",
                     f"{buttons_path}/sobre/btn_sobre_pressed.png"
                 )
-            }
+            },
+
+            "recordes": {
+                "normal": self.assets.load_image(
+                    "btn_recordes_normal",
+                    f"{buttons_path}/recordes/recordes_normal.png"
+                ),
+                "hover": self.assets.load_image(
+                    "btn_recordes_hover",
+                    f"{buttons_path}/recordes/recordes_hover.png"
+                ),
+                "pressed": self.assets.load_image(
+                    "btn_recordes_pressed",
+                    f"{buttons_path}/recordes/recordes_press.png"
+                )
+            },
         }
 
 
     def create_buttons(self):
-            button_x = 80
-    
-            self.buttons = {
-                "jogar": MenuButton(
-                    self.buttons_images["jogar"]["normal"],
-                    self.buttons_images["jogar"]["hover"],
-                    self.buttons_images["jogar"]["pressed"],
-                    button_x,
-                    330
-                ),
-                "opcoes": MenuButton(
-                    self.buttons_images["opcoes"]["normal"],
-                    self.buttons_images["opcoes"]["hover"],
-                    self.buttons_images["opcoes"]["pressed"],
-                    button_x,
-                    410
-                ),
-                "sobre": MenuButton(
-                    self.buttons_images["sobre"]["normal"],
-                    self.buttons_images["sobre"]["hover"],
-                    self.buttons_images["sobre"]["pressed"],
-                    button_x,
-                    490
-                )
-            }
+        button_x = 80
+
+        self.buttons = {
+            "jogar": MenuButton(
+                self.buttons_images["jogar"]["normal"],
+                self.buttons_images["jogar"]["hover"],
+                self.buttons_images["jogar"]["pressed"],
+                button_x,
+                280
+            ),
+            "opcoes": MenuButton(
+                self.buttons_images["opcoes"]["normal"],
+                self.buttons_images["opcoes"]["hover"],
+                self.buttons_images["opcoes"]["pressed"],
+                button_x,
+                350
+            ),
+            "recordes": MenuButton(
+                self.buttons_images["recordes"]["normal"],
+                self.buttons_images["recordes"]["hover"],
+                self.buttons_images["recordes"]["pressed"],
+                button_x,
+                420
+            ),
+            "sobre": MenuButton(
+                self.buttons_images["sobre"]["normal"],
+                self.buttons_images["sobre"]["hover"],
+                self.buttons_images["sobre"]["pressed"],
+                button_x,
+                490
+            )
+        }
 
 
     def load_zorg_frames(self):
