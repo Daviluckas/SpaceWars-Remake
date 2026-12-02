@@ -244,6 +244,32 @@ class Game:
                     self.game_over_action = action
                     self.running = False
 
+
+            elif self.paused and event.type in (
+                pygame.MOUSEMOTION,
+                pygame.MOUSEBUTTONDOWN,
+                pygame.MOUSEBUTTONUP
+            ):
+                action = self.pause_screen.handle_event(event)
+
+                if action == "continuar":
+                    pause_duration = (
+                        pygame.time.get_ticks() - self.pause_start_time
+                    )
+
+                    self.start_time += pause_duration
+                    self.paused = False
+                    self.pause_start_time = None
+
+                elif action == "reiniciar":
+                    self.game_over_action = "jogar_novamente"
+                    self.running = False
+
+                elif action == "menu_principal":
+                    self.game_over_action = "menu_principal"
+                    self.running = False
+
+
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     if self.paused:
@@ -270,6 +296,7 @@ class Game:
             return
 
         if self.paused:
+            self.pause_screen.update()
             return
 
         current_time = pygame.time.get_ticks()
